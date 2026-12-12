@@ -1,0 +1,39 @@
+# D30: schema migration in the cluster, before the new version (Argo CD PreSync hook), with EKS Pod
+# Identity and RDS IAM authentication. No database password anywhere.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minha-app-migrate
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      serviceAccountName: minha-app-migrate
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: minha-app
+          args: ["migrate"]
+          env:
+            - { name: DB_HOST, value: "minha-app-prod.ce963up06dme.sa-east-1.rds.amazonaws.com" }
+            - { name: DB_NAME, value: minhaapp }
+            - { name: DB_USER, value: migrator }
+            - { name: AWS_REGION, value: sa-east-1 }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }

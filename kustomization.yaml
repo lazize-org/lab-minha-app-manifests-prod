@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: minha-app
+resources:
+  - serviceaccounts.yaml
+  - migration-job.yaml
+  - deployment.yaml
+  - service.yaml
+# Changed only by the deploy pull request of the platform (app-deploy.yml): release image, by digest.
+images:
+  - name: minha-app
+    newName: 589131610589.dkr.ecr.sa-east-1.amazonaws.com/release/minha-app
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

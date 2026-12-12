@@ -1,0 +1,4 @@
+# Every change to a manifests repository needs a review by the owners of the application (prod) and
+# changes to the workflow need the platform team.
+*            @lazize
+/.github/    @lazize

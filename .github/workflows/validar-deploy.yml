@@ -1,0 +1,18 @@
+# Required check of the manifests repository (branch ruleset): "validar / validar-deploy".
+name: validar
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  validar:
+    # zizmor unpinned-uses (kept on purpose): the platform workflow is called at main because the trust
+    # policies require job_workflow_ref ...@refs/heads/main; main of the platform repository accepts only
+    # signed, reviewed commits (ruleset). See the report, section on reusable workflow pinning.
+    uses: lazize-org/lab-platform-workflows/.github/workflows/validar-deploy.yml@main
+    permissions:
+      contents: read
+      id-token: write
